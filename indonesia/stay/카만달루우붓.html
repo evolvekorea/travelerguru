@@ -204,8 +204,14 @@
 
 <section class="related" aria-label="관련 글">
   <h2 class="row-title" style="margin:0 0 6px 2px;">관련 글</h2>
-  <div class="row scroller" id="rel-row"></div>
-</section>
+  <div class="row scroller" id="rel-row">
+<a class="card" href="/indonesia/travel/발리여행-4일차"><img class="card-img" src="https://img.travelerguru.co.kr/travelerguru/images/travel/ubst.webp" alt="[발리] 발리여행 4일차" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 여행기</span><h3 class="card-title">[발리] 발리여행 4일차</h3><p class="card-excerpt">카만달루 우붓 조식, 인피니티풀, 우붓왕궁, 아사이퀸, 컴파운드와룽, 자바라노커피, 코코마켓</p></div></a>
+<a class="card" href="/indonesia/travel/발리여행-3일차"><img class="card-img" src="/indonesia/stay/images/Kamandalu3.webp" alt="[발리] 발리여행 3일차" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 여행기</span><h3 class="card-title">[발리] 발리여행 3일차</h3><p class="card-excerpt">마라리버 조식, 카만달루 우붓, 피손, 투키스 코코넛, 발리 스타벅스, 물의 사원</p></div></a>
+<a class="card" href="/indonesia/food/15"><img class="card-img" src="/indonesia/food/images/Tukies1.webp" alt="[발리] 투키스 코코넛 숍(Tukies Coconut Shop) 우붓점 다녀왔습니다." loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">[발리] 투키스 코코넛 숍(Tukies Coconut Shop) 우붓점 다녀왔습니다.</h3><p class="card-excerpt">발리 우붓에 있는 투키스 코코넛 숍(Tukies Coconut Shop) 우붓점 다녀왔습니다.</p></div></a>
+<a class="card" href="/indonesia/food/16"><img class="card-img" src="/indonesia/food/images/Acai1.webp" alt="[발리] 아사이퀸(Acai Queen) 다녀왔습니다." loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">[발리] 아사이퀸(Acai Queen) 다녀왔습니다.</h3><p class="card-excerpt">발리 우붓에 있는 아사이퀸(Acai Queen) 다녀왔습니다.</p></div></a>
+<a class="card" href="/indonesia/food/17"><img class="card-img" src="/indonesia/food/images/Jabarano1.webp" alt="[발리] 자바라노 커피(Jabarano Coffee) 다녀왔습니다." loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">[발리] 자바라노 커피(Jabarano Coffee) 다녀왔습니다.</h3><p class="card-excerpt">발리 우붓에 있는 자바라노 커피(Jabarano Coffee) 다녀왔습니다.</p></div></a>
+<a class="card" href="/indonesia/food/14"><img class="card-img" src="/indonesia/food/images/Compound1.webp" alt="[발리] 컴파운드 와룽(Compound Warung) 다녀왔습니다." loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">[발리] 컴파운드 와룽(Compound Warung) 다녀왔습니다.</h3><p class="card-excerpt">발리 우붓에 있는 컴파운드 와룽(Compound Warung) 다녀왔습니다.</p></div></a>
+</div></section>
 
 
 <!-- 쿠팡 광고 -->
@@ -269,69 +275,6 @@
 })();
 </script>
 
-<script>
-(async function(){
-  const ROW = document.getElementById('rel-row');
-  if (!ROW) return;
 
-  const LABELS = { travel:'여행', food:'맛집', stay:'숙소', other:'기타' };
-
-  // URL 정규화: 절대화 → /index.html, 끝 슬래시 제거
-  const normPath = (u) => {
-    const url = new URL(u, location.origin);
-    return decodeURIComponent(url.pathname).replace(/\/index\.html$/i,'').replace(/\.html$/i,'').replace(/\/+$/,'');
-  };
-
-  const currentPath = normPath(location.href);
-  const categoryOf = (path) => {
-    const parts = path.split('/').filter(Boolean);
-    return ['korea', 'indonesia'].includes(parts[0]) ? parts[1] || '' : parts[0] || '';
-  };
-  const currentCat = categoryOf(currentPath);
-
-  try{
-    const res  = await fetch('./index.json', { cache:'no-store' });
-    let list   = await res.json();
-
-    // 정규화 + 카테고리 주입
-    list = list.map(it => {
-      const p   = normPath(it.url || '#');
-      const cat = categoryOf(p);
-      return { ...it, _path:p, _cat:cat };
-    });
-
-    // 1) 같은 카테고리만
-    list = list.filter(it => it._cat === currentCat);
-
-    // 2) 현재 글 제외 (정규화된 전체 경로 비교)
-    list = list.filter(it => it._path !== currentPath);
-
-    // 3) 중복 제거 (경로 기준)
-    const seen = new Set();
-    list = list.filter(it => (seen.has(it._path) ? false : (seen.add(it._path), true)));
-
-    // 4) 최신순 정렬(옵션) 후 상위 6개
-    list.sort((a,b) => (b.date||'').localeCompare(a.date||''));
-    const pool = list.slice(0,6);
-
-    // 5) 카드 렌더
-    const mk = (it) => {
-      const a = document.createElement('a');
-      a.href = it.url || '#';
-      a.className = 'card';
-      const catLabel = LABELS[it._cat] || '기타';
-      a.innerHTML = `
-        <img class="card-img" src="${it.thumb||''}" alt="${it.title||''}" loading="lazy">
-        <div class="card-body">
-          <span class="card-cat"># ${catLabel}</span>
-          <h3 class="card-title">${it.title||''}</h3>
-          <p class="card-excerpt">${it.excerpt||''}</p>
-        </div>`;
-      return a;
-    };
-    pool.forEach(p => ROW.appendChild(mk(p)));
-  }catch(e){ console.warn(e); }
-})();
-</script>
 <footer class="footer"><div class="wrap foot"><a class="brand" href="/">Traveler Guru</a><p>모든 여행은 하나의 이야기가 됩니다.</p><div><a href="https://www.instagram.com/traveler_guru1" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.youtube.com/@traveler_guru1" target="_blank" rel="noopener">YouTube</a></div></div></footer></body>
 </html>

@@ -268,8 +268,10 @@
 
 <section class="related" aria-label="관련 글">
   <h2 class="row-title" style="margin:0 0 6px 2px;">관련 글</h2>
-  <div class="row scroller" id="rel-row"></div>
-</section>
+  <div class="row scroller" id="rel-row">
+<a class="card" href="/indonesia/travel/발리여행-7일차"><img class="card-img" src="https://img.travelerguru.co.kr/travelerguru/images/travel/sixsense4.webp" alt="[발리] 발리여행 7일차" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 여행기</span><h3 class="card-title">[발리] 발리여행 7일차</h3><p class="card-excerpt">홀리데이 인 짱구 호텔, 식스센스 울루와투 리조트, 스카이 풀 스위트룸, LOCA 레스토랑, 식스센스 울루와투 인피니티풀, Uluwatu</p></div></a>
+<a class="card" href="/indonesia/travel/발리여행-6일차"><img class="card-img" src="https://img.travelerguru.co.kr/travelerguru/images/travel/zzanggupool1.webp" alt="[발리] 발리여행 6일차" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 여행기</span><h3 class="card-title">[발리] 발리여행 6일차</h3><p class="card-excerpt">홀리데이인 짱구 조식, 퍼피요가, 센소리움, 티켓투더문, 기기수수카페, 짱구비치, Santanera 레스토랑, 슬러시아일랜드</p></div></a>
+</div></section>
 
 
 <!-- 쿠팡 광고 -->
@@ -330,64 +332,7 @@
 })();
 </script>
 
-<script>
-(async function(){
-  const ROW = document.getElementById('rel-row');
-  if (!ROW) return;
 
-  const LABELS = { travel:'여행', food:'맛집', stay:'숙소', other:'기타' };
-
-  const normPath = (u) => {
-    const url = new URL(u, location.origin);
-    return decodeURIComponent(url.pathname).replace(/\/index\.html$/i,'').replace(/\.html$/i,'').replace(/\/+$/,'');
-  };
-
-  const currentPath = normPath(location.href);
-  const categoryOf = (path) => {
-    const parts = path.split('/').filter(Boolean);
-    return ['korea', 'indonesia'].includes(parts[0]) ? parts[1] || '' : parts[0] || '';
-  };
-  const currentCat = categoryOf(currentPath);
-
-  try{
-    const res  = await fetch('./index.json', { cache:'no-store' });
-    let list   = await res.json();
-
-    list = list.map(it => {
-      const p   = normPath(it.url || '#');
-      const cat = categoryOf(p);
-      return { ...it, _path:p, _cat:cat };
-    });
-
-    list = list.filter(it => it._cat === currentCat);
-    list = list.filter(it => it._path !== currentPath);
-
-    const seen = new Set();
-    list = list.filter(it => (seen.has(it._path) ? false : (seen.add(it._path), true)));
-
-    list.sort((a,b) => (b.date||'').localeCompare(a.date||''));
-    const pool = list.slice(0,6);
-
-    const mk = (it) => {
-      const a = document.createElement('a');
-      a.href = it.url || '#';
-      a.className = 'card';      const badge = '';
-
-      const catLabel = LABELS[it._cat] || '기타';
-      a.innerHTML = `
-        ${badge}
-        <img class="card-img" src="${it.thumb||''}" alt="${it.title||''}" loading="lazy">
-        <div class="card-body">
-          <span class="card-cat"># ${catLabel}</span>
-          <h3 class="card-title">${it.title||''}</h3>
-          <p class="card-excerpt">${it.excerpt||''}</p>
-        </div>`;
-      return a;
-    };
-    pool.forEach(p => ROW.appendChild(mk(p)));
-  }catch(e){ console.warn(e); }
-})();
-</script>
 <footer class="footer"><div class="wrap foot"><a class="brand" href="/">Traveler Guru</a><p>모든 여행은 하나의 이야기가 됩니다.</p><div><a href="https://www.instagram.com/traveler_guru1" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.youtube.com/@traveler_guru1" target="_blank" rel="noopener">YouTube</a></div></div></footer></body>
 </html>
 

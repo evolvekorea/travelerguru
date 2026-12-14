@@ -158,8 +158,12 @@
 
 <section class="related" aria-label="관련 글">
   <h2 class="row-title" style="margin:0 0 6px 2px;">관련 글</h2>
-  <div class="row scroller" id="rel-row"></div>
-</section>
+  <div class="row scroller" id="rel-row">
+<a class="card" href="/korea/food/26"><img class="card-img" src="https://img.travelerguru.co.kr/travelerguru/images/food/etre1.webp" alt="성수 에트레베이크하우스 후기, 하드 소금빵과 두바이 소금빵" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">성수 에트레베이크하우스 후기, 하드 소금빵과 두바이 소금빵</h3><p class="card-excerpt">성수 에트레베이크하우스에서 갓 나온 하드 소금빵과 두바이 소금빵을 먹었습니다. 바삭한 식감과 피스타치오가 들어간 초코 소금빵 맛, 주차 여부를 담았습니다.</p></div></a>
+<a class="card" href="/korea/food/23"><img class="card-img" src="https://img.travelerguru.co.kr/travelerguru/images/food/ama1.webp" alt="성수 AMA 아마 두쫀쿠 후기, 오픈 첫날 대기와 기본·생딸기 비교" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">성수 AMA 아마 두쫀쿠 후기, 오픈 첫날 대기와 기본·생딸기 비교</h3><p class="card-excerpt">뚝섬역 앞 AMA 성수에 오픈 20분 전에 도착해 문을 연 뒤에도 한 시간쯤 기다렸습니다. 두바이 쫀득쿠키 기본과 생딸기를 먹어보니 저는 기본이 더 좋았습니다.</p></div></a>
+<a class="card" href="/korea/food/mokpo-joseon-jjolboktang"><img class="card-img" src="/korea/food/images/mokpo-joseon-jjolboktang/01.webp" alt="목포 조선쫄복탕 후기, 아침식사와 주차" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">목포 조선쫄복탕 후기, 아침식사와 주차</h3><p class="card-excerpt">목포 조선쫄복탕에서 아침을 먹었습니다. 넓은 주차장과 오전 10시 전 주문 방식, 쫄복탕 가격과 슴슴한 국물 맛을 담은 방문 후기입니다.</p></div></a>
+<a class="card" href="/korea/food/7"><img class="card-img" src="/korea/food/images/j4.webp" alt="[광화문] 추어탕 맛집 추천, 정동추어탕 솔직 후기" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">[광화문] 추어탕 맛집 추천, 정동추어탕 솔직 후기</h3><p class="card-excerpt">광화문 추어탕 맛집 추천, 정동추어탕 솔직 후기</p></div></a>
+</div></section>
 
 
 <!-- 쿠팡 광고 -->
@@ -223,69 +227,6 @@
 })();
 </script>
 
-<script>
-(async function(){
-  const ROW = document.getElementById('rel-row');
-  if (!ROW) return;
 
-  const LABELS = { travel:'여행', food:'맛집', stay:'숙소', other:'기타' };
-
-  // URL 정규화: 절대화 → /index.html, 끝 슬래시 제거
-  const normPath = (u) => {
-    const url = new URL(u, location.origin);
-    return decodeURIComponent(url.pathname).replace(/\/index\.html$/i,'').replace(/\.html$/i,'').replace(/\/+$/,'');
-  };
-
-  const currentPath = normPath(location.href);
-  const categoryOf = (path) => {
-    const parts = path.split('/').filter(Boolean);
-    return ['korea', 'indonesia'].includes(parts[0]) ? parts[1] || '' : parts[0] || '';
-  };
-  const currentCat = categoryOf(currentPath);
-
-  try{
-    const res  = await fetch('./index.json', { cache:'no-store' });
-    let list   = await res.json();
-
-    // 정규화 + 카테고리 주입
-    list = list.map(it => {
-      const p   = normPath(it.url || '#');
-      const cat = categoryOf(p);
-      return { ...it, _path:p, _cat:cat };
-    });
-
-    // 1) 같은 카테고리만
-    list = list.filter(it => it._cat === currentCat);
-
-    // 2) 현재 글 제외 (정규화된 전체 경로 비교)
-    list = list.filter(it => it._path !== currentPath);
-
-    // 3) 중복 제거 (경로 기준)
-    const seen = new Set();
-    list = list.filter(it => (seen.has(it._path) ? false : (seen.add(it._path), true)));
-
-    // 4) 최신순 정렬(옵션) 후 상위 6개
-    list.sort((a,b) => (b.date||'').localeCompare(a.date||''));
-    const pool = list.slice(0,6);
-
-    // 5) 카드 렌더
-    const mk = (it) => {
-      const a = document.createElement('a');
-      a.href = it.url || '#';
-      a.className = 'card';
-      const catLabel = LABELS[it._cat] || '기타';
-      a.innerHTML = `
-        <img class="card-img" src="${it.thumb||''}" alt="${it.title||''}" loading="lazy">
-        <div class="card-body">
-          <span class="card-cat"># ${catLabel}</span>
-          <h3 class="card-title">${it.title||''}</h3>
-          <p class="card-excerpt">${it.excerpt||''}</p>
-        </div>`;
-      return a;
-    };
-    pool.forEach(p => ROW.appendChild(mk(p)));
-  }catch(e){ console.warn(e); }
-})();
-</script>
 <footer class="footer"><div class="wrap foot"><a class="brand" href="/">Traveler Guru</a><p>모든 여행은 하나의 이야기가 됩니다.</p><div><a href="https://www.instagram.com/traveler_guru1" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.youtube.com/@traveler_guru1" target="_blank" rel="noopener">YouTube</a></div></div></footer></body>
 </html>

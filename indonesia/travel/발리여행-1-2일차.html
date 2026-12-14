@@ -110,7 +110,7 @@
           <figcaption>대한항공 비즈니스</figcaption>
         </figure>
       <p style="margin-top:8px;">
-          <a href="../../other/2.html" style="text-decoration:underline;">
+          <a href="/other/2" style="text-decoration:underline;">
               → 발리행 대한항공 KE433 비즈니스 후기
         </a>
       </p>
@@ -189,7 +189,7 @@
       </p>
 
       <p style="margin-top:8px;">
-        <a href="../food/9.html" style="text-decoration:underline;">
+        <a href="/indonesia/food/9" style="text-decoration:underline;">
           → 라이언 레스토랑 후기 보러가기
         </a>
       </p>
@@ -215,7 +215,7 @@
       </div>
 
       <p style="margin-top:8px;">
-        <a href="../stay/마라리버사파리롯지.html" style="text-decoration:underline;">
+        <a href="/indonesia/stay/마라리버사파리롯지" style="text-decoration:underline;">
           → 마라리버 사파리 롯지 후기 보러가기
         </a>
       </p>
@@ -248,7 +248,7 @@
       </p>
 
       <p style="margin-top:8px;">
-        <a href="../food/10.html" style="text-decoration:underline;">
+        <a href="/indonesia/food/10" style="text-decoration:underline;">
           → 와룽 레공 상세 리뷰 보러가기
         </a>
       </p>
@@ -310,8 +310,12 @@
 
 <section class="related" aria-label="관련 글">
   <h2 class="row-title" style="margin:0 0 6px 2px;">관련 글</h2>
-  <div class="row scroller" id="rel-row"></div>
-</section>
+  <div class="row scroller" id="rel-row">
+<a class="card" href="/other/2"><img class="card-img" src="/other/images/KE433_1.webp" alt="발리행 대한항공 KE433 비즈니스 후기(프레스티지 스위트 2.0)" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 여행 가이드</span><h3 class="card-title">발리행 대한항공 KE433 비즈니스 후기(프레스티지 스위트 2.0)</h3><p class="card-excerpt">발리행 대한항공 KE433 비즈니스 후기(프레스티지 스위트 2.0)</p></div></a>
+<a class="card" href="/indonesia/stay/마라리버사파리롯지"><img class="card-img" src="/indonesia/stay/images/ma1.webp" alt="[발리] 마라 리버 사파리 롯지 호텔(Mara River Safari Lodge)" loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 숙소</span><h3 class="card-title">[발리] 마라 리버 사파리 롯지 호텔(Mara River Safari Lodge)</h3><p class="card-excerpt">발리 마라 리버 사파리 롯지 호텔(Mara River Safari Lodge) 다녀왔습니다.</p></div></a>
+<a class="card" href="/indonesia/food/9"><img class="card-img" src="/indonesia/food/images/l1.webp" alt="[발리] 라이언 레스토랑(Tsavo Lion Restaurant) 다녀왔습니다." loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">[발리] 라이언 레스토랑(Tsavo Lion Restaurant) 다녀왔습니다.</h3><p class="card-excerpt">발리 마라리버 사파리 롯지에 있는 라이언 레스토랑(Tsavo Lion Restaurant) 다녀왔습니다.</p></div></a>
+<a class="card" href="/indonesia/food/10"><img class="card-img" src="/indonesia/food/images/w1.webp" alt="[발리] 와룽레공(Warong Legong) 다녀왔습니다." loading="lazy" decoding="async"><div class="card-body"><span class="card-cat"># 맛집</span><h3 class="card-title">[발리] 와룽레공(Warong Legong) 다녀왔습니다.</h3><p class="card-excerpt">발리 마라리버 사파리 롯지 근처 와룽레공(Warong Legong) 다녀왔습니다.</p></div></a>
+</div></section>
 
 
 <!-- 쿠팡 광고 -->
@@ -372,63 +376,6 @@
 })();
 </script>
 
-<script>
-(async function(){
-  const ROW = document.getElementById('rel-row');
-  if (!ROW) return;
 
-  const LABELS = { travel:'여행', food:'맛집', stay:'숙소', other:'기타' };
-
-  const normPath = (u) => {
-    const url = new URL(u, location.origin);
-    return decodeURIComponent(url.pathname).replace(/\/index\.html$/i,'').replace(/\.html$/i,'').replace(/\/+$/,'');
-  };
-
-  const currentPath = normPath(location.href);
-  const categoryOf = (path) => {
-    const parts = path.split('/').filter(Boolean);
-    return ['korea', 'indonesia'].includes(parts[0]) ? parts[1] || '' : parts[0] || '';
-  };
-  const currentCat = categoryOf(currentPath);
-
-  try{
-    const res  = await fetch('./index.json', { cache:'no-store' });
-    let list   = await res.json();
-
-    list = list.map(it => {
-      const p   = normPath(it.url || '#');
-      const cat = categoryOf(p);
-      return { ...it, _path:p, _cat:cat };
-    });
-
-    list = list.filter(it => it._cat === currentCat);
-    list = list.filter(it => it._path !== currentPath);
-
-    const seen = new Set();
-    list = list.filter(it => (seen.has(it._path) ? false : (seen.add(it._path), true)));
-
-    list.sort((a,b) => (b.date||'').localeCompare(a.date||''));
-    const pool = list.slice(0,6);
-
-    const mk = (it) => {
-      const a = document.createElement('a');
-      a.href = it.url || '#';
-      a.className = 'card';      const badge = '';
-
-      const catLabel = LABELS[it._cat] || '기타';
-      a.innerHTML = `
-        ${badge}
-        <img class="card-img" src="${it.thumb||''}" alt="${it.title||''}" loading="lazy">
-        <div class="card-body">
-          <span class="card-cat"># ${catLabel}</span>
-          <h3 class="card-title">${it.title||''}</h3>
-          <p class="card-excerpt">${it.excerpt||''}</p>
-        </div>`;
-      return a;
-    };
-    pool.forEach(p => ROW.appendChild(mk(p)));
-  }catch(e){ console.warn(e); }
-})();
-</script>
 <footer class="footer"><div class="wrap foot"><a class="brand" href="/">Traveler Guru</a><p>모든 여행은 하나의 이야기가 됩니다.</p><div><a href="https://www.instagram.com/traveler_guru1" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.youtube.com/@traveler_guru1" target="_blank" rel="noopener">YouTube</a></div></div></footer></body>
 </html>

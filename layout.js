@@ -97,8 +97,16 @@ function initListing(posts,series){
 async function main(){try{
   const [parts,series]=await Promise.all([Promise.all([...countries.flatMap(c=>['food','travel','stay'].map(cat=>load('/'+c.key+'/'+cat+'/index.json',cat,c.key))),load('/other/index.json','other','')]),loadSeries()]);const posts=parts.flat();const home=document.body.dataset.layout==='home'&&!params.has('category')&&!query;
   if($('homeView')){$('homeView').hidden=!home;$('listingView').hidden=home}
-  if(home)initHome(posts,series);else initListing(posts,series);
+  if(home)initHome(posts,series);else {
+    if($('homeView')){
+      const archiveHeading=document.createElement('h1');
+      archiveHeading.id='countryName';
+      $('countryName').replaceWith(archiveHeading);
+      $('homeView').remove();
+    }
+    initListing(posts,series);
+  }
   $('loadStatus').remove();document.querySelectorAll('ins.adsbygoogle').forEach(ins=>{if(!ins.dataset.adsbygoogleStatus){try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{}}});
-}catch(error){$('loadStatus').className='load-error';$('loadStatus').textContent='기록을 불러오지 못했습니다. 잠시 후 페이지를 새로고침해 주세요.';console.error('Could not load travel records',error)}}
+}catch(error){$('loadStatus').hidden=false;$('loadStatus').className='load-error';$('loadStatus').textContent='기록을 불러오지 못했습니다. 잠시 후 페이지를 새로고침해 주세요.';console.error('Could not load travel records',error)}}
 main();
 })();
