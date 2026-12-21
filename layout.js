@@ -61,7 +61,53 @@ async function enhanceSeriesArticle(){
     document.querySelector('article')?.append(nav);
   }catch(error){console.warn('Could not load travel series',error)}
 }
-if(document.body.dataset.layout==='article'){enhanceArticle();enhanceSeriesArticle();return;}
+// Only article paths are reported. Never send search strings, fragments or referrer identifiers.
+function trackArticleLinks(){
+  if(typeof window.gtag!=='function')return;
+  function articleURL(href){
+    try{
+      const url=new URL(href,location.href);
+      if(url.origin!==location.origin)return '';
+      const pathname=decodeURIComponent(url.pathname).replace(/\.html$/,'');
+      if(!/^\/(?:(?:korea|indonesia)\/(?:food|stay|travel)|other)\/[a-zA-Z0-9가-힣_-]+$/.test(pathname)||pathname.endsWith('/index'))return '';
+      return url.origin+pathname;
+    }catch{return ''}
+  }
+  const here=articleURL(location.href);
+  if(!here)return;
+  const send=(name,fields)=>window.gtag('event',name,fields);
+  const navigation=performance.getEntriesByType?.('navigation')?.[0];
+  if(document.referrer&&(!navigation||navigation.type==='navigate')){
+    const previous=articleURL(document.referrer);
+    if(previous&&previous!==here)send('article_link_arrival',{page_referrer:previous});
+    const host=new URL(document.referrer).hostname;
+    if(/^(?:m\.)?blog\.naver\.com$/.test(host)){
+      send('naver_blog_arrival',{link_domain:host});
+    }
+  }
+  const related=document.getElementById('rel-row');
+  if(related&&'IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){
+        observer.disconnect();
+        send('related_articles_view',{});
+      }
+    });
+    observer.observe(related);
+  }
+  function follow(event){
+    if(event.type==='auxclick'&&event.button!==1)return;
+    const link=event.target.closest?.('a[href]');
+    if(!link||event.defaultPrevented)return;
+    const area=link.closest('#rel-row')?'related':link.closest('.series-navigation')?'series':link.closest('article .prose')?'body':'';
+    const target=articleURL(link.href);
+    if(!area||!target||target===here)return;
+    send('article_link_click',{link_url:target,link_id:area});
+  }
+  document.addEventListener('click',follow);
+  document.addEventListener('auxclick',follow);
+}
+if(document.body.dataset.layout==='article'){enhanceArticle();enhanceSeriesArticle();trackArticleLinks();return;}
 async function load(url,cat,key){const r=await fetch(url);if(!r.ok)throw Error(url);return (await r.json()).map(p=>({...p,country:p.country||key,category:cat}));}
 async function loadSeries(){const r=await fetch('/travel-series.json');if(!r.ok)throw Error('travel-series.json');return r.json()}
 function initFeatured(posts){const items=posts.filter(p=>p.category==='travel').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);if(!items.length){document.querySelector('.featured').hidden=true;return}let index=0,timer=null;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let playing=!reduced;
