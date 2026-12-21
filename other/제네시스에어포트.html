@@ -92,6 +92,53 @@
         </div>
       </div>
 
+      <!-- Genesis: responsive display -->
+      <aside aria-label="광고" style="margin:28px 0; min-width:0">
+        <ins class="adsbygoogle"
+        style="display:block"
+        data-ad-client="ca-pub-6532882266109488"
+        data-ad-slot="9705708704"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+        <script> (adsbygoogle = window.adsbygoogle || []).push({}); </script>
+      </aside>
+      <script>
+        // Count this placement separately from the same unit on other articles.
+        // These diagnostics are not AdSense billable impressions.
+        (() => {
+          const slot = document.querySelector('.prose > aside > ins.adsbygoogle[data-ad-slot]');
+          if (!slot || typeof window.gtag !== 'function' || !window.MutationObserver) return;
+          const status = new MutationObserver(check);
+          function check() {
+            const state = slot.getAttribute('data-ad-status');
+            if (!['filled', 'unfilled', 'unfill-optimized'].includes(state)) return;
+            status.disconnect();
+            if (state !== 'filled') {
+              window.gtag('event', 'genesis_slot_unfilled');
+              return;
+            }
+            window.gtag('event', 'genesis_slot_filled');
+            if (!window.IntersectionObserver) return;
+            let inView = false;
+            function reportView() {
+              if (!inView || document.visibilityState !== 'visible') return;
+              seen.disconnect();
+              document.removeEventListener('visibilitychange', reportView);
+              window.gtag('event', 'genesis_slot_in_view');
+            }
+            const seen = new IntersectionObserver(entries => {
+              const last = entries[entries.length - 1];
+              inView = last.isIntersecting && last.intersectionRatio >= 0.5;
+              reportView();
+            }, {threshold: 0.5});
+            document.addEventListener('visibilitychange', reportView);
+            seen.observe(slot);
+          }
+          status.observe(slot, {attributes: true, attributeFilter: ['data-ad-status']});
+          check();
+        })();
+      </script>
+
       <figure>
         <div class="frame">
           <img class="ar-9x16" src="images/air2.jpg" alt="에어포트 서비스">
